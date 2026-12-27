@@ -1,0 +1,30 @@
+services:
+  puppet:
+    container_name: puppet
+    image: ha-puppet:local
+    build:
+      context: .
+      dockerfile: Dockerfile
+      no_cache: true
+    pull_policy: build
+    restart: unless-stopped
+    environment:
+      TZ: America/New_York
+    ports:
+      - "127.0.0.1:10000:10000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - /data/local/docker/puppet/options.json:/app/options-dev.json:ro
+    shm_size: 512m
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:10000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
