@@ -1,0 +1,10 @@
+services:
+  puppet-build-test:
+    image: ha-puppet:portainer-test
+    build:
+      context: .
+      dockerfile: Dockerfile
+      no_cache: true
+    pull_policy: build
+    restart: "no"
+    command: ["node", "--check", "http.js"]
